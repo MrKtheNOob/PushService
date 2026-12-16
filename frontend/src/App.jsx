@@ -8,7 +8,10 @@ const keyBytes = (key) => {
 };
 
 export default function App() {
-  const [api, setApi] = useState(env.VITE_API_BASE_URL || (import.meta.env.PROD ? "" : "http://localhost:8080"));
+  const [api, setApi] = useState(
+    env.VITE_API_BASE_URL ||
+      (import.meta.env.PROD ? "https://backend-kappa-livid-69.vercel.app" : "http://localhost:8080"),
+  );
   const [vapid, setVapid] = useState(env.VITE_VAPID_PUBLIC_KEY || "");
   const [logs, setLogs] = useState([]);
   const [busy, setBusy] = useState(false);

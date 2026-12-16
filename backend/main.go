@@ -97,7 +97,11 @@ func main() {
 	}
 	origins := strings.Split(os.Getenv("CORS_ORIGINS"), ",")
 	if len(origins) == 1 && origins[0] == "" {
-		origins = []string{"http://localhost:5173", "http://127.0.0.1:5173"}
+		origins = []string{
+			"http://localhost:5173",
+			"http://127.0.0.1:5173",
+			"https://frontend-six-gilt-64.vercel.app",
+		}
 	}
 	handler := corsMiddleware(origins)(mux)
 	fmt.Printf("Push service is listening on port %s\n", port)
