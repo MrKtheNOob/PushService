@@ -40,7 +40,7 @@ Open the Vite URL shown in the terminal. Set `VITE_API_BASE_URL` and `VITE_VAPID
 
 ## API routes
 
-### `POST /v1/subscription`
+### `POST /api/v1/subscription`
 
 Stores or updates a browser PushSubscription:
 
@@ -54,7 +54,7 @@ Stores or updates a browser PushSubscription:
 }
 ```
 
-### `DELETE /v1/subscription`
+### `DELETE /api/v1/subscription`
 
 Deletes a stored subscription by endpoint:
 
@@ -64,7 +64,7 @@ Deletes a stored subscription by endpoint:
 }
 ```
 
-### `POST /v1/notification/send`
+### `POST /api/v1/notification/send`
 
 Sends a test notification to the supplied subscription:
 

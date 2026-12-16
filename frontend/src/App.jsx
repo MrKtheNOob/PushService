@@ -8,7 +8,7 @@ const keyBytes = (key) => {
 };
 
 export default function App() {
-  const [api, setApi] = useState(env.VITE_API_BASE_URL || "http://localhost:8080");
+  const [api, setApi] = useState(env.VITE_API_BASE_URL || (import.meta.env.PROD ? "" : "http://localhost:8080"));
   const [vapid, setVapid] = useState(env.VITE_VAPID_PUBLIC_KEY || "");
   const [logs, setLogs] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -42,6 +42,17 @@ export default function App() {
       setBusy(false);
     }
   }
+
+  const requestNotificationPermission = () =>
+    act(async () => {
+      if (!("Notification" in window)) {
+        throw new Error("This browser does not support notifications.");
+      }
+
+      const permission = await Notification.requestPermission();
+      log(`Notification permission: ${permission}`);
+    });
+
   const subscribe = () =>
     act(async () => {
       if (!reg || !vapid.trim()) throw new Error("Service Worker not ready or VAPID key missing.");
@@ -55,7 +66,7 @@ export default function App() {
         (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(vapid.trim()) }));
       setSub(next);
       log("Push subscription active.");
-      await call("/v1/subscription", {
+      await call("/api/v1/subscription", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(next),
@@ -68,7 +79,7 @@ export default function App() {
       await current.unsubscribe();
       setSub(null);
       log("Browser subscription removed.");
-      await call("/v1/subscription", {
+      await call("/api/v1/subscription", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ endpoint: current.endpoint }),
@@ -78,7 +89,7 @@ export default function App() {
     act(async () => {
       const current = sub || (await reg?.pushManager.getSubscription());
       if (!current) throw new Error("Subscribe first.");
-      await call("/v1/notification/send", {
+      await call("/api/v1/notification/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ subscription: current.toJSON(), payload: { title, body, url } }),
@@ -125,6 +136,14 @@ export default function App() {
       </section>
       <section>
         <h2>Subscription</h2>
+        <button
+          className="secondary"
+          disabled={busy || !("Notification" in window) || Notification.permission !== "default"}
+          onClick={requestNotificationPermission}
+        >
+          Request Notification Permission
+        </button>
+        {" "}
         <button disabled={busy || !reg} onClick={subscribe}>
           Subscribe
         </button>{" "}

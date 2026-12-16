@@ -8,6 +8,7 @@ import (
 	"pushservice/controllers"
 	"pushservice/repositories"
 	"pushservice/services"
+	"strings"
 	"time"
 
 	"github.com/joho/godotenv"
@@ -72,7 +73,7 @@ func setupRoutes(mux *http.ServeMux) {
 	notificationService := services.NewNotificationService(pushClient)
 	notificationController := controllers.NewNotificationController(notificationService)
 
-	mux.HandleFunc("/v1/subscription", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/api/v1/subscription", func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodPost:
 			subscriptionController.Subscribe(w, r)
@@ -83,16 +84,24 @@ func setupRoutes(mux *http.ServeMux) {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		}
 	})
-	mux.HandleFunc("/v1/notification/send", notificationController.SendNotification)
+	mux.HandleFunc("/api/v1/notification/send", notificationController.SendNotification)
 }
 
 func main() {
 	godotenv.Load()
 	mux := http.NewServeMux()
 	setupRoutes(mux)
-	fmt.Println("Push service is running on http://localhost:8080")
-	handler := corsMiddleware([]string{"http://localhost:5173", "http://127.0.0.1:5173"})(mux)
-	if err := http.ListenAndServe(":8080", requestLogger(handler)); err != nil {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	origins := strings.Split(os.Getenv("CORS_ORIGINS"), ",")
+	if len(origins) == 1 && origins[0] == "" {
+		origins = []string{"http://localhost:5173", "http://127.0.0.1:5173"}
+	}
+	handler := corsMiddleware(origins)(mux)
+	fmt.Printf("Push service is listening on port %s\n", port)
+	if err := http.ListenAndServe(":"+port, requestLogger(handler)); err != nil {
 		log.Fatal(err)
 	}
 }
