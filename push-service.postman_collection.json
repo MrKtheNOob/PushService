@@ -1,0 +1,65 @@
+{
+  "info": {
+    "_postman_id": "3e35bd6c-2f65-4c1b-a667-967be50818f6",
+    "name": "Push Service API",
+    "description": "Requests for the single-tenant Go Web Push service.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "endpoint", "value": "https://replace-with-real-push-endpoint" },
+    { "key": "p256dh", "value": "replace-with-p256dh-key" },
+    { "key": "auth", "value": "replace-with-auth-key" }
+  ],
+  "item": [
+    {
+      "name": "Subscriptions",
+      "item": [
+        {
+          "name": "Subscribe / upsert browser subscription",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"endpoint\": \"{{endpoint}}\",\n  \"keys\": {\n    \"p256dh\": \"{{p256dh}}\",\n    \"auth\": \"{{auth}}\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/v1/subscription"
+          }
+        },
+        {
+          "name": "Unsubscribe / delete by endpoint",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"endpoint\": \"{{endpoint}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/v1/subscription"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Send test notification",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subscription\": {\n    \"endpoint\": \"{{endpoint}}\",\n    \"keys\": {\n      \"p256dh\": \"{{p256dh}}\",\n      \"auth\": \"{{auth}}\"\n    }\n  },\n  \"payload\": {\n    \"title\": \"Test Notification\",\n    \"body\": \"Hello from Bruno!\",\n    \"url\": \"/\",\n    \"icon\": \"\",\n    \"tag\": \"bruno-test\",\n    \"ttl_seconds\": 60\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/v1/notification/send"
+          }
+        }
+      ]
+    }
+  ]
+}

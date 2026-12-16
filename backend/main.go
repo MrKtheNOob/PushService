@@ -1,0 +1,98 @@
+package main
+
+import (
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"pushservice/controllers"
+	"pushservice/repositories"
+	"pushservice/services"
+	"time"
+
+	"github.com/joho/godotenv"
+)
+
+func corsMiddleware(origins []string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			origin := r.Header.Get("Origin")
+			for _, allowedOrigin := range origins {
+				if origin == allowedOrigin {
+					w.Header().Set("Access-Control-Allow-Origin", origin)
+					w.Header().Set("Access-Control-Allow-Methods", "POST, DELETE, OPTIONS")
+					w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+					w.Header().Set("Vary", "Origin")
+					break
+				}
+			}
+
+			if r.Method == http.MethodOptions {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+type responseStatusWriter struct {
+	http.ResponseWriter
+	status int
+}
+
+func (w *responseStatusWriter) WriteHeader(status int) {
+	w.status = status
+	w.ResponseWriter.WriteHeader(status)
+}
+
+func requestLogger(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		started := time.Now()
+		loggedWriter := &responseStatusWriter{ResponseWriter: w, status: http.StatusOK}
+		next.ServeHTTP(loggedWriter, r)
+		log.Printf("request method=%s path=%s status=%d duration=%s", r.Method, r.URL.Path, loggedWriter.status, time.Since(started).Round(time.Millisecond))
+	})
+}
+
+func setupRoutes(mux *http.ServeMux) {
+	db, err := OpenDB("./pushservice.db")
+	if err != nil {
+		panic(err)
+	}
+
+	subscriptionRepo := repositories.NewSubscriptionRepository(db)
+	subscriptionController := controllers.NewSubscriptionController(subscriptionRepo)
+	pushClient := &services.PushClient{
+		PublicKey:  os.Getenv("VAPID_PUBLIC_KEY"),
+		PrivateKey: os.Getenv("VAPID_PRIVATE_KEY"),
+		Subject:    os.Getenv("VAPID_SUBJECT"),
+	}
+	notificationService := services.NewNotificationService(pushClient)
+	notificationController := controllers.NewNotificationController(notificationService)
+
+	mux.HandleFunc("/v1/subscription", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodPost:
+			subscriptionController.Subscribe(w, r)
+		case http.MethodDelete:
+			subscriptionController.Unsubscribe(w, r)
+		default:
+			w.Header().Set("Allow", "POST, DELETE")
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		}
+	})
+	mux.HandleFunc("/v1/notification/send", notificationController.SendNotification)
+}
+
+func main() {
+	godotenv.Load()
+	mux := http.NewServeMux()
+	setupRoutes(mux)
+	fmt.Println("Push service is running on http://localhost:8080")
+	handler := corsMiddleware([]string{"http://localhost:5173", "http://127.0.0.1:5173"})(mux)
+	if err := http.ListenAndServe(":8080", requestLogger(handler)); err != nil {
+		log.Fatal(err)
+	}
+}
