@@ -58,7 +58,14 @@ func requestLogger(next http.Handler) http.Handler {
 }
 
 func setupRoutes(mux *http.ServeMux) {
-	db, err := OpenDB("./pushservice.db")
+	databasePath := os.Getenv("DB_PATH")
+	if databasePath == "" {
+		databasePath = "./pushservice.db"
+		if os.Getenv("VERCEL") == "1" {
+			databasePath = "/tmp/pushservice.db"
+		}
+	}
+	db, err := OpenDB(databasePath)
 	if err != nil {
 		panic(err)
 	}
