@@ -26,6 +26,7 @@ type Notification struct {
 	Body        string             `json:"body"`
 	URL         string             `json:"url"`
 	Icon        string             `json:"icon"`
+	Badge       string             `json:"badge,omitempty"`
 	Tag         string             `json:"tag"`
 	TTLSeconds  int                `json:"ttl_seconds"`
 	Status      NotificationStatus `json:"status"`

@@ -95,7 +95,16 @@ export default function App() {
       await call("/api/v1/notification/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subscription: current.toJSON(), payload: { title, body, url } }),
+        body: JSON.stringify({
+          subscription: current.toJSON(),
+          payload: {
+            title,
+            body,
+            url,
+            icon: `${window.location.origin}/push-icon.svg`,
+            badge: `${window.location.origin}/push-badge.svg`,
+          },
+        }),
       });
       log("Test push requested.");
     });

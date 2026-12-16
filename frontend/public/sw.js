@@ -1,4 +1,4 @@
-const CACHE_NAME = 'push-dashboard-v1';
+const CACHE_NAME = 'push-dashboard-v2';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -51,7 +51,11 @@ self.addEventListener('push', event => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch { payload = { body: event.data?.text() || '' }; }
   event.waitUntil(self.registration.showNotification(payload.title || 'Notification', {
-    body: payload.body || '', icon: payload.icon, data: { url: payload.url || '/' }
+    body: payload.body || '',
+    icon: payload.icon || '/push-icon.svg',
+    badge: payload.badge || '/push-badge.svg',
+    tag: payload.tag,
+    data: { url: payload.url || '/' }
   }));
 });
 self.addEventListener('notificationclick', event => {

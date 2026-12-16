@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Web Push Test Dashboard",
-  "short_name": "Push Test",
+  "name": "Push Service",
+  "short_name": "Push Service",
   "description": "A small dashboard for testing browser push subscriptions and notifications.",
   "start_url": "/",
   "scope": "/",
@@ -13,7 +13,13 @@
       "src": "/push-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/push-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
