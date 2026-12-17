@@ -29,10 +29,6 @@ func setupRoutes(mux *http.ServeMux) {
 
 	subscriptionRepo := repositories.NewSubscriptionRepository(db)
 	subscriptionController := controllers.NewSubscriptionController(subscriptionRepo)
-	userRepo := repositories.NewUserRepository(db)
-	authService := services.NewAuthService(userRepo, os.Getenv("JWT_SECRET"))
-	authController := controllers.NewAuthController(authService)
-	requireAuth := middlewares.RequireAuth(authService)
 	pushClient := &services.PushClient{
 		PublicKey:  os.Getenv("VAPID_PUBLIC_KEY"),
 		PrivateKey: os.Getenv("VAPID_PRIVATE_KEY"),
@@ -52,12 +48,8 @@ func setupRoutes(mux *http.ServeMux) {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		}
 	})
-	mux.Handle("/api/v1/subscription", requireAuth(subscriptionHandler))
-	mux.Handle("/api/v1/notification/send", requireAuth(http.HandlerFunc(notificationController.SendNotification)))
-	mux.HandleFunc("/api/v1/auth/register", authController.Register)
-	mux.HandleFunc("/api/v1/auth/login", authController.Login)
-	mux.HandleFunc("/api/v1/auth/validate", authController.Validate)
-	mux.HandleFunc("/api/v1/auth/logout", authController.Logout)
+	mux.Handle("/api/v1/subscription", subscriptionHandler)
+	mux.HandleFunc("/api/v1/notification/send", notificationController.SendNotification)
 }
 
 func main() {
