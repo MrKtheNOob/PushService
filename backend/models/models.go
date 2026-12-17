@@ -32,3 +32,17 @@ type Notification struct {
 	Status      NotificationStatus `json:"status"`
 	CreatedAt   string             `json:"created_at"`
 }
+
+type User struct {
+	ID           int64  `json:"id"`
+	Email        string `json:"email"`
+	PasswordHash string `json:"-"`
+	CreatedAt    string `json:"created_at,omitempty"`
+}
+type App struct {
+	ID          int64  `json:"id"`
+	Name        string `json:"name"`
+	UserID      int64  `json:"user_id"`
+	Description string `json:"description"`
+	APIKey      string `json:"api_key"`
+}
