@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"pushservice/models"
 	"pushservice/services"
@@ -35,6 +36,7 @@ func (nc *notificationController) SendNotification(w http.ResponseWriter, r *htt
 
 	err = nc.notificationService.SendTo(req.Subscription, req.Payload)
 	if err != nil {
+		log.Printf("send notification failed: %v", err)
 		http.Error(w, "Failed to send notifications", http.StatusInternalServerError)
 		return
 	}

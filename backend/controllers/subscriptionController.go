@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"pushservice/models"
 	"pushservice/repositories"
@@ -37,6 +38,7 @@ func (sc *subscriptionController) Subscribe(w http.ResponseWriter, r *http.Reque
 	// Store or update the subscription in the database
 	err = sc.subscriptionRepo.Upsert(ctx, sub)
 	if err != nil {
+		log.Printf("store subscription failed: %v", err)
 		http.Error(w, "Failed to store subscription", http.StatusInternalServerError)
 		return
 	}
@@ -56,6 +58,7 @@ func (sc *subscriptionController) Unsubscribe(w http.ResponseWriter, r *http.Req
 		return
 	}
 	if err := sc.subscriptionRepo.Delete(r.Context(), request.Endpoint); err != nil {
+		log.Printf("delete subscription failed: %v", err)
 		http.Error(w, "Failed to delete subscription", http.StatusInternalServerError)
 		return
 	}
